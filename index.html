@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Inequality Solver – Matematika Dasar</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      --bg: #F3F6FB;
+      --card: #fff;
+      --text: #172B4D;
+      --muted: #64748B;
+      --border: #DCE4EF;
+      --grid: #E8EDF4;
+      --base: #94A3B8;
+      --sol: #16A34A;
+      --soft: #DCFCE7;
+      --fn: #2563EB;
+      --thr: #EA580C;
+      --field: #fff;
+      --accent: #2563EB;
+      --chip: #EEF2FF;
+      color-scheme: light
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0B1220;
+        --card: #162033;
+        --text: #E6EDF7;
+        --muted: #94A3B8;
+        --border: #26354D;
+        --grid: #22304A;
+        --base: #64748B;
+        --sol: #4ADE80;
+        --soft: rgba(74, 222, 128, .14);
+        --fn: #60A5FA;
+        --thr: #FB923C;
+        --field: #0F172A;
+        --accent: #3B82F6;
+        --chip: #1E2B45;
+        color-scheme: dark
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0B1220;
+      --card: #162033;
+      --text: #E6EDF7;
+      --muted: #94A3B8;
+      --border: #26354D;
+      --grid: #22304A;
+      --base: #64748B;
+      --sol: #4ADE80;
+      --soft: rgba(74, 222, 128, .14);
+      --fn: #60A5FA;
+      --thr: #FB923C;
+      --field: #0F172A;
+      --accent: #3B82F6;
+      --chip: #1E2B45;
+      color-scheme: dark
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1rem
+    }
+
+    .muted {
+      color: var(--muted)
+    }
+
+    .inp {
+      height: 3rem;
+      width: 5rem;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 600;
+      border-radius: .6rem;
+      border: 1px solid var(--border);
+      background: var(--field);
+      color: var(--text);
+      outline: none
+    }
+
+    .inp:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent)
+    }
+
+    .seg {
+      padding: .5rem 1rem;
+      border-radius: .6rem;
+      font-weight: 600;
+      font-size: .9rem;
+      border: 1px solid var(--border);
+      color: var(--muted)
+    }
+
+    .seg[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff
+    }
+
+    .chip {
+      padding: .3rem .7rem;
+      border-radius: 999px;
+      background: var(--chip);
+      font-size: .85rem;
+      color: var(--text)
+    }
+
+    .chip:hover {
+      outline: 1px solid var(--accent)
+    }
+
+    svg .grid {
+      stroke: var(--grid);
+      stroke-width: 1
+    }
+
+    svg .axis {
+      stroke: var(--base);
+      stroke-width: 1.4
+    }
+
+    svg .tick {
+      fill: var(--muted);
+      font-size: 11px
+    }
+
+    svg .band {
+      fill: var(--soft)
+    }
+
+    svg .fn {
+      stroke: var(--fn);
+      stroke-width: 2.6;
+      fill: none;
+      stroke-linejoin: round
+    }
+
+    svg .solc {
+      stroke: var(--sol);
+      stroke-width: 4.6;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    svg .thr {
+      stroke: var(--thr);
+      stroke-width: 2;
+      stroke-dasharray: 7 4
+    }
+
+    svg .dotline {
+      stroke: var(--sol);
+      stroke-width: 1.5;
+      stroke-dasharray: 2 4
+    }
+
+    svg .dot {
+      stroke: var(--sol);
+      stroke-width: 2.6
+    }
+
+    svg .on {
+      fill: var(--sol)
+    }
+
+    svg .off {
+      fill: var(--card)
+    }
+
+    svg .lbl {
+      fill: var(--sol);
+      font-weight: 700;
+      font-size: 12px;
+      text-anchor: middle;
+      paint-order: stroke;
+      stroke: var(--card);
+      stroke-width: 4px;
+      stroke-linejoin: round
+    }
+
+    svg .seg-line {
+      stroke: var(--sol);
+      stroke-width: 8
+    }
+
+    svg .arrow {
+      fill: var(--sol)
+    }
+  </style>
+</head>
+
+<body class="min-h-screen">
+  <main class="mx-auto max-w-4xl px-4 py-6 sm:py-10 space-y-4">
+    <header>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">INEQUALITY SOLVER</h1>
+      <p class="muted text-sm mt-1">Masukkan pertidaksamaan untuk melihat hasil, langkah penyelesaian, grafik, dan garis
+        bilangan.</p>
+    </header>
+
+    <section class="card p-4 sm:p-6">
+      <h2 class="font-bold mb-3">Bentuk pertidaksamaan</h2>
+      <div class="flex gap-2 mb-4">
+        <button type="button" class="seg" data-type="linear" aria-pressed="true">Linear</button>
+        <button type="button" class="seg" data-type="absolute" aria-pressed="false">Harga mutlak</button>
+      </div>
+      <div class="flex flex-wrap items-start gap-x-2 gap-y-3 text-2xl font-bold">
+        <span id="barL" class="hidden h-12 items-center">|</span>
+        <label class="flex flex-col items-center"><input id="a" class="inp" inputmode="decimal" value="1"
+            aria-label="a"><small class="muted text-xs font-normal mt-1">a</small></label>
+        <span class="h-12 flex items-center">x +</span>
+        <label class="flex flex-col items-center"><input id="b" class="inp" inputmode="decimal" value="0"
+            aria-label="b"><small class="muted text-xs font-normal mt-1">b</small></label>
+        <span id="barR" class="hidden h-12 items-center">|</span>
+        <select id="op" class="inp w-20" aria-label="operator">
+          <option value="&lt;">&lt;</option>
+          <option value="&lt;=">≤</option>
+          <option value="&gt;">&gt;</option>
+          <option value="&gt;=">≥</option>
+        </select>
+        <label class="flex flex-col items-center"><input id="c" class="inp" inputmode="decimal" value="2"
+            aria-label="c"><small class="muted text-xs font-normal mt-1">c</small></label>
+        <button id="go" type="button" class="h-12 px-5 rounded-lg text-white text-base font-semibold"
+          style="background:var(--accent)">Hitung</button>
+      </div>
+      <p id="err" class="hidden mt-3 text-sm font-medium" style="color:#DC2626">Masukkan angka yang benar pada kotak a,
+        b, dan c.</p>
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <span class="muted text-sm">Contoh:</span>
+        <span id="examples" class="flex flex-wrap gap-2"></span>
+      </div>
+    </section>
+
+    <section class="grid md:grid-cols-5 gap-4">
+      <div class="card p-4 sm:p-6 md:col-span-2">
+        <h2 class="font-bold mb-2">Himpunan penyelesaian</h2>
+        <p id="eq" class="muted text-sm mb-1"></p>
+        <p id="result" class="text-2xl font-bold break-words" aria-live="polite">HP = …</p>
+      </div>
+      <div class="card p-4 sm:p-6 md:col-span-3">
+        <h2 class="font-bold mb-2">Langkah penyelesaian</h2>
+        <ol id="steps" class="list-decimal pl-5 space-y-1 text-sm"></ol>
+      </div>
+    </section>
+
+    <section class="card p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h2 class="font-bold">Grafik pertidaksamaan</h2>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs muted">
+          <span><i class="inline-block w-4 h-[3px] align-middle mr-1" style="background:var(--fn)"></i><span
+              id="lgFn"></span></span>
+          <span><i class="inline-block w-4 h-0 align-middle mr-1 border-t-2 border-dashed"
+              style="border-color:var(--thr)"></i><span id="lgC"></span></span>
+          <span><i class="inline-block w-4 h-[3px] align-middle mr-1" style="background:var(--sol)"></i>daerah
+            penyelesaian</span>
+        </div>
+      </div>
+      <svg id="graph" viewBox="0 0 760 340" class="w-full h-auto" role="img" aria-label="Grafik pertidaksamaan"></svg>
+    </section>
+
+    <section class="card p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <h2 class="font-bold">Garis bilangan</h2>
+        <span class="text-xs muted">● termasuk &nbsp; ○ tidak termasuk</span>
+      </div>
+      <svg id="line" viewBox="0 0 760 150" class="w-full h-auto" role="img" aria-label="Garis bilangan"></svg>
+    </section>
+  </main>
+
+  <script>
+    /* ========== 1. SOLVER (interval = [bawah, atas, bawahTertutup, atasTertutup], null = tak hingga) ========== */
+    const $ = id => document.getElementById(id);
+    const M = "\u2212";
+    const SYM = { "<": "<", "<=": "\u2264", ">": ">", ">=": "\u2265" };
+    const REV = { "<": ">", "<=": ">=", ">": "<", ">=": "<=" };
+    const TEST = { "<": (x, c) => x < c, "<=": (x, c) => x <= c, ">": (x, c) => x > c, ">=": (x, c) => x >= c };
+
+    function solveLinear(a, b, op, c) {
+      if (a === 0) return TEST[op](b, c) ? [[null, null, false, false]] : [];
+      if (a < 0) return solveLinear(-a, -b, REV[op], -c);
+      const x = (c - b) / a;
+      if (op === "<") return [[null, x, false, false]];
+      if (op === "<=") return [[null, x, false, true]];
+      if (op === ">") return [[x, null, false, false]];
+      return [[x, null, true, false]];
+    }
+
+    function intersect(A, B) {
+      const out = [];
+      for (const [lo1, hi1, lc1, uc1] of A) for (const [lo2, hi2, lc2, uc2] of B) {
+        let lo, lc, hi, uc;
+        if (lo1 === null) [lo, lc] = [lo2, lc2];
+        else if (lo2 === null) [lo, lc] = [lo1, lc1];
+        else if (lo1 > lo2) [lo, lc] = [lo1, lc1];
+        else if (lo2 > lo1) [lo, lc] = [lo2, lc2];
+        else[lo, lc] = [lo1, lc1 && lc2];
+        if (hi1 === null) [hi, uc] = [hi2, uc2];
+        else if (hi2 === null) [hi, uc] = [hi1, uc1];
+        else if (hi1 < hi2) [hi, uc] = [hi1, uc1];
+        else if (hi2 < hi1) [hi, uc] = [hi2, uc2];
+        else[hi, uc] = [hi1, uc1 && uc2];
+        if (lo === null || hi === null || lo < hi) out.push([lo, hi, lc, uc]);
+        else if (lo === hi && lc && uc) out.push([lo, hi, true, true]);
+      }
+      return out;
+    }
+
+    function union(A, B) {
+      const all = [...A, ...B].sort((p, q) => {
+        const x = p[0] === null ? -Infinity : p[0], y = q[0] === null ? -Infinity : q[0];
+        return x - y || (q[2] - p[2]);           // batas sama: yang tertutup lebih dulu
+      });
+      const out = [];
+      for (const cur of all) {
+        if (!out.length) { out.push(cur); continue; }
+        const [lo1, hi1, lc1, uc1] = out[out.length - 1], [lo2, hi2, lc2, uc2] = cur;
+        const joined = hi1 === null || lo2 === null || hi1 > lo2 || (hi1 === lo2 && (uc1 || lc2));
+        if (!joined) { out.push(cur); continue; }
+        let hi, uc;
+        if (hi1 === null || hi2 === null) [hi, uc] = [null, false];
+        else if (hi1 > hi2) [hi, uc] = [hi1, uc1];
+        else if (hi2 > hi1) [hi, uc] = [hi2, uc2];
+        else[hi, uc] = [hi1, uc1 || uc2];
+        out[out.length - 1] = [lo1, hi, lc1, uc];
+      }
+      return out;
+    }
+
+    function solveAbsolute(a, b, op, c) {
+      const p = solveLinear(a, b, op, c), q = solveLinear(-a, -b, op, c);
+      return op === "<" || op === "<=" ? intersect(p, q) : union(p, q);
+    }
+
+    /* ========== 2. FORMAT ========== */
+    const fmt = n => {
+      if (n === null) return "";
+      const s = Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+      return s.replace("-", M);
+    };
+    const expr = (a, b) => {
+      if (a === 0) return fmt(b);
+      const l = a === 1 ? "x" : a === -1 ? M + "x" : fmt(a) + "x";
+      return b === 0 ? l : `${l} ${b > 0 ? "+" : M} ${fmt(Math.abs(b))}`;
+    };
+    const fmtInterval = ([lo, hi, lc, uc]) =>
+      `${lo !== null && lc ? "[" : "("}${lo === null ? M + "\u221E" : fmt(lo)}, ${hi === null ? "\u221E" : fmt(hi)}${hi !== null && uc ? "]" : ")"}`;
+    const fmtSol = iv => !iv.length ? "\u2205" : (iv.length === 1 && iv[0][0] === null && iv[0][1] === null) ? "\u211D" : iv.map(fmtInterval).join(" \u222A ");
+
+    function getSteps(a, b, op, c, abs) {
+      const s = SYM[op], out = [];
+      if (abs) {
+        const lin = op === "<" || op === "<=";
+        out.push(`|${expr(a, b)}| ${s} ${fmt(c)}`);
+        out.push(`Kasus 1: ${expr(a, b)} ${s} ${fmt(c)}  \u2192  ${fmtSol(solveLinear(a, b, op, c))}`);
+        out.push(`Kasus 2: ${M}(${expr(a, b)}) ${s} ${fmt(c)}  \u2192  ${fmtSol(solveLinear(-a, -b, op, c))}`);
+        if (lin && c < 0) out.push("Harga mutlak tidak pernah negatif, jadi tidak ada x yang memenuhi.");
+        out.push(lin ? "Kedua kasus harus berlaku bersamaan, maka diiriskan (\u2229)." : "Cukup salah satu kasus berlaku, maka digabungkan (\u222A).");
+      } else {
+        out.push(`${expr(a, b)} ${s} ${fmt(c)}`);
+        if (a === 0) {
+          out.push("Koefisien x adalah 0, jadi cukup periksa pernyataan bilangan.");
+          out.push(`${fmt(b)} ${s} ${fmt(c)} \u2192 ${TEST[op](b, c) ? "benar, berlaku untuk semua x" : "salah, tidak ada x yang memenuhi"}`);
+        } else {
+          out.push(`${a === 1 ? "x" : a === -1 ? M + "x" : fmt(a) + "x"} ${s} ${fmt(c - b)}`);
+          if (a < 0) out.push("Dibagi bilangan negatif, tanda pertidaksamaan dibalik.");
+          out.push(`x ${SYM[a > 0 ? op : REV[op]]} ${fmt((c - b) / a)}`);
+        }
+      }
+      return out;
+    }
+
+    /* ========== 3. VISUALISASI (SVG) ========== */
+    function xLimits(a, b, c, abs, iv) {
+      const L = [];
+      iv.forEach(([lo, hi]) => { if (lo !== null) L.push(lo); if (hi !== null) L.push(hi); });
+      if (a !== 0) {
+        L.push(-b / a);
+        if (abs) { if (c >= 0) L.push((c - b) / a, (-c - b) / a); } else L.push((c - b) / a);
+      }
+      if (!L.length) return [-10, 10];
+      const lo = Math.min(...L), hi = Math.max(...L);
+      const scale = a !== 0 ? Math.max(1, Math.abs(c)) / Math.abs(a) : 1;
+      const pad = Math.max(Math.max(hi - lo, scale) * 0.35, scale * 0.8);
+      return [lo - pad, hi + pad];
+    }
+
+    function ticks(min, max, n) {
+      const raw = (max - min) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+      const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p, out = [];
+      for (let k = Math.ceil(min / step - 1e-9); k * step <= max + 1e-9; k++) out.push(+(k * step).toPrecision(12));
+      return out;
+    }
+
+    const inSol = (x, iv) => iv.some(([l, h]) => (l === null || x >= l) && (h === null || x <= h));
+    const bounds = iv => iv.flatMap(([lo, hi, lc, uc]) => [lo !== null && [lo, lc], hi !== null && [hi, uc]]).filter(Boolean);
+
+    function drawGraph(a, b, c, abs, iv, [x0, x1]) {
+      const W = 760, H = 340, m = { l: 50, r: 18, t: 14, b: 36 }, pw = W - m.l - m.r, ph = H - m.t - m.b, N = 400;
+      const xs = [], ys = [];
+      for (let i = 0; i <= N; i++) { const x = x0 + (x1 - x0) * i / N; xs.push(x); ys.push(abs ? Math.abs(a * x + b) : a * x + b); }
+      const lo = Math.min(0, c, ...ys), hi = Math.max(0, c, ...ys), yr = Math.max(hi - lo, 1);
+      const y0 = lo - yr * 0.22, y1 = hi + yr * 0.16;
+      const sx = x => m.l + (x - x0) / (x1 - x0) * pw, sy = y => m.t + (y1 - y) / (y1 - y0) * ph;
+      let s = `<defs><clipPath id="clip"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+
+      iv.forEach(([l, h]) => {
+        const xa = sx(l === null ? x0 : l), xb = sx(h === null ? x1 : h);
+        s += `<rect class="band" x="${xa}" y="${m.t}" width="${Math.max(xb - xa, 0)}" height="${ph}"/>`;
+      });
+      ticks(x0, x1, 8).forEach(t => s += `<line class="grid" x1="${sx(t)}" x2="${sx(t)}" y1="${m.t}" y2="${m.t + ph}"/><text class="tick" x="${sx(t)}" y="${H - 12}" text-anchor="middle">${fmt(t)}</text>`);
+      ticks(y0, y1, 6).forEach(t => s += `<line class="grid" x1="${m.l}" x2="${m.l + pw}" y1="${sy(t)}" y2="${sy(t)}"/><text class="tick" x="${m.l - 8}" y="${sy(t) + 4}" text-anchor="end">${fmt(t)}</text>`);
+      if (x0 <= 0 && x1 >= 0) s += `<line class="axis" x1="${sx(0)}" x2="${sx(0)}" y1="${m.t}" y2="${m.t + ph}"/>`;
+      s += `<line class="axis" x1="${m.l}" x2="${m.l + pw}" y1="${sy(0)}" y2="${sy(0)}"/>`;
+
+      const pts = xs.map((x, i) => `${sx(x).toFixed(1)},${sy(ys[i]).toFixed(1)}`);
+      s += `<g clip-path="url(#clip)"><line class="thr" x1="${m.l}" x2="${m.l + pw}" y1="${sy(c)}" y2="${sy(c)}"/><polyline class="fn" points="${pts.join(" ")}"/>`;
+      let cur = []; const segs = [];
+      xs.forEach((x, i) => { if (inSol(x, iv)) cur.push(pts[i]); else if (cur.length) { segs.push(cur); cur = []; } });
+      if (cur.length) segs.push(cur);
+      segs.forEach(g => s += `<polyline class="solc" points="${g.join(" ")}"/>`);
+      s += "</g>";
+
+      if (abs && a !== 0 && x0 <= -b / a && -b / a <= x1) s += `<circle cx="${sx(-b / a)}" cy="${sy(0)}" r="3.5" style="fill:var(--fn)"/>`;
+      bounds(iv).forEach(([v, closed]) => {
+        const X = sx(v), k = closed ? "on" : "off";
+        s += `<line class="dotline" x1="${X}" x2="${X}" y1="${sy(0)}" y2="${sy(c)}"/>`
+          + `<circle class="dot ${k}" cx="${X}" cy="${sy(c)}" r="6"/><circle class="dot ${k}" cx="${X}" cy="${sy(0)}" r="6"/>`
+          + `<text class="lbl" x="${X}" y="${Math.min(sy(0) + 24, m.t + ph - 6)}">x = ${fmt(v)}</text>`;
+      });
+      $("graph").innerHTML = s;
+    }
+
+    function drawLine(iv, [x0, x1]) {
+      const W = 760, ly = 84, L = 28, R = W - 28, sx = x => L + (x - x0) / (x1 - x0) * (R - L);
+      let s = `<line x1="${L}" x2="${R}" y1="${ly}" y2="${ly}" style="stroke:var(--base);stroke-width:2.5"/>`
+        + `<polygon points="${R + 2},${ly} ${R - 8},${ly - 5} ${R - 8},${ly + 5}" style="fill:var(--base)"/>`;
+      ticks(x0, x1, 9).forEach(t => s += `<line class="axis" x1="${sx(t)}" x2="${sx(t)}" y1="${ly}" y2="${ly + 7}"/><text class="tick" x="${sx(t)}" y="${ly + 24}" text-anchor="middle" style="font-size:12px">${fmt(t)}</text>`);
+      if (!iv.length) {
+        s += `<text x="${W / 2}" y="${ly - 28}" text-anchor="middle" style="fill:var(--muted);font-size:14px">Himpunan kosong (\u2205): tidak ada nilai x yang memenuhi</text>`;
+      }
+      iv.forEach(([lo, hi]) => {
+        const a = lo === null ? L + 14 : sx(lo), z = hi === null ? R - 14 : sx(hi);
+        s += `<line class="seg-line" x1="${a}" x2="${z}" y1="${ly}" y2="${ly}"/>`;
+        if (lo === null) s += `<polygon class="arrow" points="${L},${ly} ${L + 16},${ly - 10} ${L + 16},${ly + 10}"/><text class="lbl" x="${L + 22}" y="${ly - 22}" style="font-size:14px">${M}\u221E</text>`;
+        if (hi === null) s += `<polygon class="arrow" points="${R},${ly} ${R - 16},${ly - 10} ${R - 16},${ly + 10}"/><text class="lbl" x="${R - 22}" y="${ly - 22}" style="font-size:14px">\u221E</text>`;
+      });
+      bounds(iv).forEach(([v, closed]) => {
+        s += `<circle class="dot ${closed ? "on" : "off"}" cx="${sx(v)}" cy="${ly}" r="9"/><text class="lbl" x="${sx(v)}" y="${ly - 22}" style="font-size:15px">${fmt(v)}</text>`;
+      });
+      $("line").innerHTML = s;
+    }
+
+    /* ========== 4. ANTARMUKA ========== */
+    let type = "linear";
+    const num = id => { const t = $(id).value.trim().replace(",", "."); const v = t === "" ? NaN : Number(t); return Number.isFinite(v) ? v : NaN; };
+
+    function run() {
+      const a = num("a"), b = num("b"), c = num("c"), op = $("op").value, abs = type === "absolute";
+      const bad = [a, b, c].some(Number.isNaN);
+      $("err").classList.toggle("hidden", !bad);
+      if (bad) return;
+      const iv = abs ? solveAbsolute(a, b, op, c) : solveLinear(a, b, op, c);
+      const e = abs ? `|${expr(a, b)}|` : expr(a, b);
+      $("eq").textContent = `${e} ${SYM[op]} ${fmt(c)}`;
+      $("result").textContent = `HP = ${fmtSol(iv)}`;
+      $("steps").innerHTML = getSteps(a, b, op, c, abs).map(t => `<li>${t.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</li>`).join("");
+      $("lgFn").textContent = `y = ${e}`;
+      $("lgC").textContent = `y = ${fmt(c)}`;
+      const lim = xLimits(a, b, c, abs, iv);
+      drawGraph(a, b, c, abs, iv, lim);
+      drawLine(iv, lim);
+    }
+
+    function setType(t) {
+      type = t;
+      document.querySelectorAll(".seg").forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.type === t)));
+      ["barL", "barR"].forEach(id => { $(id).classList.toggle("hidden", t !== "absolute"); $(id).classList.toggle("flex", t === "absolute"); });
+      run();
+    }
+
+    const EXAMPLES = [[1, 0, "<", 2, false], [-2, 4, "<=", 10, false], [1, -1, "<", 3, true], [2, 3, ">=", 5, true], [0, 1, "<", 5, false]];
+    EXAMPLES.forEach(([a, b, op, c, abs]) => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "chip";
+      btn.textContent = `${abs ? `|${expr(a, b)}|` : expr(a, b)} ${SYM[op]} ${fmt(c)}`;
+      btn.onclick = () => { $("a").value = a; $("b").value = b; $("c").value = c; $("op").value = op; setType(abs ? "absolute" : "linear"); };
+      $("examples").appendChild(btn);
+    });
+
+    document.querySelectorAll(".seg").forEach(btn => btn.onclick = () => setType(btn.dataset.type));
+    ["a", "b", "c"].forEach(id => { $(id).addEventListener("input", run); $(id).addEventListener("keydown", e => e.key === "Enter" && run()); });
+    $("op").addEventListener("change", run);
+    $("go").addEventListener("click", run);
+    run();
+  </script>
+</body>
+
+</html>
